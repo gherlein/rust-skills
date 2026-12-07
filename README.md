@@ -19,6 +19,10 @@ Each skill is a folder with a `SKILL.md`. Copy a folder into your agent's skills
 
 Some skills refer to skills in the sibling repos by name; they work best installed together. Read a skill before installing it -- several assume a Makefile in every project and Debian/Ubuntu.
 
+## Credits
+
+Original works by Greg Herlein. `rust-dev-tooling` mirrors the structure of the Go tooling skills, which follow Alex Edwards' [An Overview of Go's Tooling: Version 2](https://www.alexedwards.net/blog/an-overview-of-go-tooling-v2).
+
 ## License
 
 MIT unless a skill's folder states otherwise. See [LICENSE](LICENSE).
