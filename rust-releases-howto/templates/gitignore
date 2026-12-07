@@ -1,0 +1,20 @@
+/target
+/bin/
+/dist/
+# Users download release .debs into the checkout; never commit them.
+*.deb
+*~
+.env
+.env.*
+!.env.example
+.envrc
+.llm/
+
+# Secrets: never commit credentials. The crates.io token belongs in
+# ~/.cargo/credentials.toml or a CI secret.
+.cargo/credentials
+.cargo/credentials.toml
+.netrc
+*.pem
+*.key
+*.p12

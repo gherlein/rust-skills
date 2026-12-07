@@ -1,0 +1,99 @@
+# .goreleaser.yaml for a Rust CLI. Replace <crate> (Cargo
+# package), <tool> (binary), <package> (deb package and brew formula name),
+# <owner>/<repo>, the maintainer, the descriptions, the license and section.
+# With no license files, drop them from archives and contents, leave
+# `license` out of nfpms, and set `license: ""` in brews.
+version: 2
+
+project_name: <tool>
+
+# Linux only: linking for darwin needs a macOS SDK, which the release host
+# does not have. macOS users install with `cargo install --locked <crate>`.
+# The musl targets give static binaries that run on any Linux of their
+# architecture. `make prereqs` installs the rustup targets, cargo-zigbuild and
+# zig that this builder needs.
+builds:
+  - id: <tool>
+    builder: rust
+    binary: <tool>
+    command: zigbuild
+    flags:
+      - --release
+      - --package=<crate>
+    targets:
+      - x86_64-unknown-linux-musl
+      - aarch64-unknown-linux-musl
+
+archives:
+  - id: <tool>
+    ids:
+      - <tool>
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE-MIT
+      - LICENSE-APACHE
+
+checksum:
+  name_template: "checksums.txt"
+
+# A release takes its version from the vX.Y.Z tag at HEAD. A snapshot would
+# take it from the nearest tag, which may not be a version, so `make snapshot`
+# passes the Cargo.toml version in TOOL_VERSION instead; a Debian version must
+# start with a digit.
+snapshot:
+  version_template: "{{ .Env.TOOL_VERSION }}-SNAPSHOT-{{ .ShortCommit }}"
+
+# The binaries are static, so the packages declare no library dependencies
+# and install on any Debian or Ubuntu of their architecture.
+nfpms:
+  - id: <package>
+    ids:
+      - <tool>
+    package_name: <package>
+    maintainer: "<Name> <email>"
+    homepage: "https://github.com/<owner>/<repo>"
+    description: |-
+      One-line summary
+      Longer description, wrapped.
+    license: "MIT OR Apache-2.0"
+    section: utils
+    priority: optional
+    formats:
+      - deb
+    bindir: /usr/bin
+    # The checkout's modes vary (0664 under a group-writable umask); packaged
+    # docs are 0644.
+    contents:
+      - src: README.md
+        dst: /usr/share/doc/<package>/README.md
+        file_info:
+          mode: 0644
+      - src: LICENSE-MIT
+        dst: /usr/share/doc/<package>/LICENSE-MIT
+        file_info:
+          mode: 0644
+      - src: LICENSE-APACHE
+        dst: /usr/share/doc/<package>/LICENSE-APACHE
+        file_info:
+          mode: 0644
+
+# `brews` is deprecated by GoReleaser in favor of `homebrew_casks`, which is
+# macOS-only (casks, not formulae) -- wrong fit for a Linux-only CLI.
+# `goreleaser check` reports the deprecation; it is accepted.
+brews:
+  - name: <package>
+    ids:
+      - <tool>
+    repository:
+      owner: gherlein
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/<owner>/<repo>"
+    description: "One-line summary"
+    license: "MIT OR Apache-2.0"
+    test: |
+      system "#{bin}/<tool>", "--version"
+    install: |
+      bin.install "<tool>"

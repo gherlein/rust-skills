@@ -1,0 +1,5 @@
+# Pins the compiler every build, test and release uses. Set channel to the
+# current stable (rustc --version) when adding this; bump it deliberately.
+[toolchain]
+channel = "1.95.0"
+components = ["rustfmt", "clippy"]
