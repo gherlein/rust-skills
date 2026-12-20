@@ -1,3 +1,5 @@
+> **Archived.** These skills now live in [`rust/`](https://github.com/gherlein/skills/tree/main/rust) in [gherlein/skills](https://github.com/gherlein/skills).
+
 # rust-skills
 
 Rust toolchain skills: day-to-day development and releases.
